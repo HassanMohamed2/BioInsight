@@ -4,34 +4,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="0; url=https://bioinsight-exmrsjgzmgetq2xjb8bpoe.streamlit.app/">
-    <title>BioInsight | Bioinformatics Platform</title>
+    <title>BioInsight - Bioinformatics Platform</title>
     <style>
-        body {
+        * {
             margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #0b1220;
-            color: #ffffff;
-            font-family: Arial, sans-serif;
-            text-align: center;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .container { padding: 30px; }
-        h1 { color: #20c7b5; font-size: 42px; }
-        p { color: #cbd5e1; }
-        a { color: #20c7b5; }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #0b1220;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>BioInsight</h1>
-        <p>Redirecting you to the Bioinformatics Analysis Platform...</p>
-        <p>If you are not redirected automatically,</p>
-        <a href="https://bioinsight-exmrsjgzmgetq2xjb8bpoe.streamlit.app/">
-            Click here to open BioInsight
-        </a>
-    </div>
+    <iframe
+        src="https://bioinsight-exmrsjgzmgetq2xjb8bpoe.streamlit.app/?embed=true"
+        title="BioInsight Bioinformatics Platform"
+        allow="clipboard-read; clipboard-write"
+        allowfullscreen>
+    </iframe>
 </body>
 </html>
