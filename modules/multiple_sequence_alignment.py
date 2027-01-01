@@ -1,5 +1,6 @@
 
 import os
+import shutil
 import subprocess
 import tempfile
 from collections import Counter
@@ -16,16 +17,14 @@ from Bio.Seq import Seq
 # 1. Configuration
 # ==========================================
 
-MAFFT_PATH = (
+WINDOWS_MAFFT_PATH = (
     r"E:\Hassan\Tools\mafft-7.526-win64-signed"
     r"\mafft-win\mafft.bat"
 )
 
 DNA_ALPHABET = set("ACGTRYSWKMBDHVN")
 
-PROTEIN_ALPHABET = set(
-    "ACDEFGHIKLMNPQRSTVWY"
-)
+PROTEIN_ALPHABET = set("ACDEFGHIKLMNPQRSTVWY")
 
 # IUPAC nucleotide symbols represented as sets
 IUPAC_BASES = {
@@ -51,19 +50,16 @@ IUPAC_CODES = {
     frozenset({"C"}): "C",
     frozenset({"G"}): "G",
     frozenset({"T"}): "T",
-
     frozenset({"A", "G"}): "R",
     frozenset({"C", "T"}): "Y",
     frozenset({"G", "C"}): "S",
     frozenset({"A", "T"}): "W",
     frozenset({"G", "T"}): "K",
     frozenset({"A", "C"}): "M",
-
     frozenset({"C", "G", "T"}): "B",
     frozenset({"A", "G", "T"}): "D",
     frozenset({"A", "C", "T"}): "H",
     frozenset({"A", "C", "G"}): "V",
-
     frozenset({"A", "C", "G", "T"}): "N"
 }
 
@@ -153,11 +149,6 @@ def validate_records(records, sequence_type):
 
 def run_mafft(records):
 
-    if not os.path.isfile(MAFFT_PATH):
-        raise FileNotFoundError(
-            f"MAFFT was not found: {MAFFT_PATH}"
-        )
-
     input_fasta = StringIO()
 
     SeqIO.write(
@@ -181,14 +172,41 @@ def run_mafft(records):
 
             file.write(input_fasta.getvalue())
 
-        command = [
-            "cmd.exe",
-            "/c",
-            MAFFT_PATH,
-            "--auto",
-            "--inputorder",
-            input_path
-        ]
+        # Windows: use the locally installed MAFFT batch file.
+        if os.name == "nt":
+
+            if not os.path.isfile(WINDOWS_MAFFT_PATH):
+                raise FileNotFoundError(
+                    "MAFFT was not found on Windows. "
+                    f"Expected path: {WINDOWS_MAFFT_PATH}"
+                )
+
+            command = [
+                "cmd.exe",
+                "/c",
+                WINDOWS_MAFFT_PATH,
+                "--auto",
+                "--inputorder",
+                input_path
+            ]
+
+        # Linux: use MAFFT installed on the cloud server.
+        else:
+
+            mafft_executable = shutil.which("mafft")
+
+            if mafft_executable is None:
+                raise FileNotFoundError(
+                    "MAFFT is not installed on this server. "
+                    "Make sure packages.txt contains: mafft"
+                )
+
+            command = [
+                mafft_executable,
+                "--auto",
+                "--inputorder",
+                input_path
+            ]
 
         result = subprocess.run(
             command,
@@ -201,8 +219,8 @@ def run_mafft(records):
 
         if result.returncode != 0:
             raise RuntimeError(
-                result.stderr or
-                "MAFFT execution failed."
+                result.stderr.strip()
+                or "MAFFT execution failed."
             )
 
         aligned_records = list(
@@ -212,14 +230,14 @@ def run_mafft(records):
             )
         )
 
-        if len(aligned_records) != len(records):
-            raise RuntimeError(
-                "Unexpected number of aligned sequences."
-            )
-
         if not aligned_records:
             raise RuntimeError(
                 "MAFFT returned an empty alignment."
+            )
+
+        if len(aligned_records) != len(records):
+            raise RuntimeError(
+                "Unexpected number of aligned sequences."
             )
 
         lengths = {
@@ -433,13 +451,10 @@ def calculate_conservation(
 
         data.append({
             "Position": position + 1,
-
             "Consensus": consensus_symbol,
-
             "Conservation (%)": round(
                 conservation, 2
             ),
-
             "Gaps": column.count("-")
         })
 
